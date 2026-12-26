@@ -18,50 +18,49 @@ function GlyphIcon({ name }: { name: Glyph }) {
 }
 const guideCopy = {
  en: {
-  intro:'EXPLORE THE TRAINING WORKFLOW', title:'From application to accountable decision', description:'See how a revenue officer can move a land-inheritance application through document checks, field verification and decision review, with AI guidance and a visible history.',
-  start:'Open training demo', disclaimer:'Independent prototype · Synthetic Uttar Pradesh records · No government affiliation or official orders',
-  glimpse:'EXAMPLE CASE', sampleCase:'VR-1047 · Synthetic applicant', sampleLocation:'Training record · Gata 48', exampleStage:'Field verification', evidence:'Evidence checklist', sampleChecks:['Applicant documents checked','Land record checked','Field report pending'],
-  ai:'AI assistance', sampleAdvice:'Check the field report before moving to the review stage.', officer:'Final authority stays with the officer',
-  workflowTitle:'One record. Three officer roles.', workflowSub:'Each step has a distinct responsibility. The application moves forward only when the officer completes the checks.',
+  intro:'INHERITANCE WORKFLOW · TRAINING DEMO',
+  title:'Land inheritance,', title2:'guided by people.',
+  description:'An inheritance application moves through three officers. AI highlights missing evidence; people make every decision.',
+  start:'Open training demo',
+  disclaimer:'Independent prototype · Synthetic data · No government affiliation',
+  example:'ILLUSTRATIVE CASE',
+  evidence:'Evidence checklist', sampleChecks:['Identity documents','Land record','Field report'], checked:'Checked', pending:'Pending',
+  ai:'AI identifies the gap', advice:'Field report missing', officer:'Final authority stays with the officer',
+  decision:'Officer verifies', decisionDetail:'Advance or return',
+  workflowTitle:'Three roles, one case.',
+  workflowSub:'The same record follows a clear path.',
   roles:[
-   { title:'Intake officer', task:'Receive and check the application', evidence:'Death certificate, relationship proof, land record', ai:'Highlights missing checklist items.', output:'Send a verified record to field verification.' },
-   { title:'Field officer', task:'Verify findings on the ground', evidence:'Field report and officer notes', ai:'Suggests next evidence checks.', output:'Send to decision review or return for correction.' },
-   { title:'Review officer', task:'Check objections and decide', evidence:'Notice, objection status and decision reason', ai:'Surfaces remaining checks for the officer.', output:'Approve, reject or return with a recorded reason.' }
+   {title:'Intake officer', task:'Check application documents', detail:'Identity · relationship · land record'},
+   {title:'Field officer', task:'Verify the field report', detail:'Inspection · findings'},
+   {title:'Review officer', task:'Review and decide', detail:'Objections · reason · decision'}
   ],
-  evidenceLabel:'Evidence', aiLabel:'AI support', resultLabel:'Officer action',
-  trustTitle:'Designed for human control', trustSub:'The assistant helps navigate checks. It does not replace legal or administrative judgment.',
-  trust:[
-   { title:'Evidence-first', text:'The checklist and saved findings make it clear what has been checked and what remains.' },
-   { title:'Human decisions', text:'The officer chooses the next action. Approval requires verified evidence and no unresolved objections.' },
-   { title:'Visible history', text:'Evidence changes, AI suggestions and decisions are recorded for review and handoff.' }
-  ],
-  tryTitle:'Try the workflow yourself', tryDescription:'Choose an officer role and a training application. Review evidence, request a suggestion and follow the next step. Switch roles to see the full journey.',
-  note:'The demo simulates a simplified inheritance workflow; it is not a substitute for official procedures. AI suggestions may be incorrect. No real personal information should be entered.'
+  trust:['Evidence first','Human decision','Visible history'],
+  note:'Training only. Not an official process or order. Use synthetic records, and verify AI advice.'
  },
  hi: {
-  intro:'प्रशिक्षण प्रक्रिया देखें', title:'आवेदन से जिम्मेदार निर्णय तक', description:'देखें कि राजस्व अधिकारी वरासत के आवेदन में दस्तावेज़ जाँच, स्थल सत्यापन और निर्णय समीक्षा कैसे करते हैं। AI सुझाव और कार्यवाही का इतिहास हर चरण में मदद करते हैं।',
-  start:'प्रशिक्षण डेमो खोलें', disclaimer:'स्वतंत्र प्रोटोटाइप · उत्तर प्रदेश का काल्पनिक प्रशिक्षण डेटा · सरकारी संबद्धता या आधिकारिक आदेश नहीं',
-  glimpse:'उदाहरण आवेदन', sampleCase:'VR-1047 · काल्पनिक आवेदक', sampleLocation:'प्रशिक्षण रिकॉर्ड · गाटा 48', exampleStage:'स्थल सत्यापन', evidence:'प्रमाण सूची', sampleChecks:['आवेदक के दस्तावेज़ जाँचे गए','खतौनी जाँची गई','स्थल रिपोर्ट की जाँच बाकी'],
-  ai:'AI सहायता', sampleAdvice:'निर्णय समीक्षा में भेजने से पहले स्थल रिपोर्ट की जाँच करें।', officer:'अंतिम निर्णय अधिकारी ही लेते हैं',
-  workflowTitle:'एक आवेदन। अधिकारी की तीन भूमिकाएँ।', workflowSub:'हर चरण की अलग जिम्मेदारी है। अधिकारी जरूरी जाँच पूरी करने के बाद ही आवेदन आगे भेजते हैं।',
+  intro:'वरासत प्रक्रिया · प्रशिक्षण डेमो',
+  title:'वरासत की जाँच,', title2:'फैसला अधिकारी का।',
+  description:'वरासत का आवेदन तीन अधिकारियों के पास जाता है। AI बाकी प्रमाण बताता है; हर निर्णय अधिकारी लेते हैं।',
+  start:'प्रशिक्षण डेमो खोलें',
+  disclaimer:'स्वतंत्र प्रोटोटाइप · काल्पनिक डेटा · सरकारी संबद्धता या आधिकारिक आदेश नहीं',
+  example:'काल्पनिक आवेदन का उदाहरण',
+  evidence:'प्रमाण सूची', sampleChecks:['आवेदक के दस्तावेज़','खतौनी','स्थल रिपोर्ट'], checked:'जाँचा गया', pending:'जाँच बाकी',
+  ai:'AI बाकी जाँच बताता है', advice:'स्थल रिपोर्ट बाकी है', officer:'अंतिम निर्णय अधिकारी ही लेते हैं',
+  decision:'अधिकारी जाँचते हैं', decisionDetail:'आगे या वापस भेजें',
+  workflowTitle:'तीन भूमिकाएँ, एक आवेदन।',
+  workflowSub:'एक ही रिकॉर्ड हर चरण में आगे बढ़ता है।',
   roles:[
-   { title:'प्रारंभिक जाँच अधिकारी', task:'आवेदन प्राप्त करें और दस्तावेज़ जाँचें', evidence:'मृत्यु प्रमाण, रिश्ते का प्रमाण, खतौनी', ai:'बाकी जरूरी प्रमाण बताता है।', output:'जाँचे गए आवेदन को स्थल सत्यापन में भेजें।' },
-   { title:'स्थल सत्यापन अधिकारी', task:'स्थल पर जाँच के निष्कर्ष दर्ज करें', evidence:'स्थल रिपोर्ट और अधिकारी की टिप्पणी', ai:'अगले जरूरी प्रमाण की जाँच सुझाता है।', output:'निर्णय समीक्षा में भेजें या सुधार के लिए वापस करें।' },
-   { title:'निर्णय समीक्षा अधिकारी', task:'आपत्तियाँ जाँचें और निर्णय लें', evidence:'सूचना, आपत्ति की स्थिति और निर्णय का कारण', ai:'अधिकारी को बाकी जाँचों की जानकारी देता है।', output:'कारण सहित स्वीकृत, अस्वीकृत या वापस भेजें।' }
+   {title:'प्रारंभिक जाँच अधिकारी',task:'आवेदन के दस्तावेज़ जाँचें',detail:'पहचान · रिश्ता · खतौनी'},
+   {title:'स्थल सत्यापन अधिकारी',task:'स्थल रिपोर्ट सत्यापित करें',detail:'निरीक्षण · निष्कर्ष'},
+   {title:'निर्णय समीक्षा अधिकारी',task:'समीक्षा करके निर्णय लें',detail:'आपत्ति · कारण · निर्णय'}
   ],
-  evidenceLabel:'प्रमाण', aiLabel:'AI की सहायता', resultLabel:'अधिकारी की कार्रवाई',
-  trustTitle:'निर्णय का अधिकार अधिकारी के पास', trustSub:'सहायक जाँच प्रक्रिया समझने में मदद करता है, लेकिन कानूनी या प्रशासनिक निर्णय नहीं लेता।',
-  trust:[
-   { title:'प्रमाण पहले', text:'प्रमाण सूची और सुरक्षित निष्कर्ष बताते हैं कि कौन सी जाँच पूरी है और कौन सी बाकी है।' },
-   { title:'अधिकारी का निर्णय', text:'अधिकारी स्वयं अगली कार्रवाई चुनते हैं। स्वीकृति के लिए जरूरी प्रमाण जाँचना और आपत्तियाँ सुलझाना आवश्यक है।' },
-   { title:'कार्यवाही का इतिहास', text:'प्रमाणों में बदलाव, AI सुझाव और निर्णय दर्ज होते हैं, ताकि अगला अधिकारी उन्हें देख सके।' }
-  ],
-  tryTitle:'खुद प्रक्रिया आज़माएँ', tryDescription:'प्रशिक्षण भूमिका और एक आवेदन चुनें। प्रमाण देखें, सुझाव माँगें और अगला चरण पूरा करें। पूरी प्रक्रिया देखने के लिए भूमिका बदलें।',
-  note:'यह डेमो वरासत प्रक्रिया का सरल प्रशिक्षण रूप है, आधिकारिक प्रक्रिया का विकल्प नहीं। AI के सुझाव गलत हो सकते हैं। वास्तविक निजी जानकारी दर्ज न करें।'
+  trust:['प्रमाण पहले','अधिकारी का निर्णय','कार्यवाही का इतिहास'],
+  note:'केवल प्रशिक्षण के लिए। यह आधिकारिक प्रक्रिया या आदेश नहीं है। काल्पनिक रिकॉर्ड इस्तेमाल करें और AI सुझावों की पुष्टि करें।'
  }
 } as const;
+
 const roleGlyphs: readonly Glyph[]=['file','field','shield'];
-const trustGlyphs: readonly Glyph[]=['check','eye','history'];
+const trustGlyphs: readonly Glyph[]=['check','shield','history'];
 
 export function ProjectGuide({lang,onStart}:GuideProps){
  const c=guideCopy[lang];
@@ -69,45 +68,38 @@ export function ProjectGuide({lang,onStart}:GuideProps){
   <section className="pg-hero" aria-labelledby="pg-title">
    <div className="pg-intro">
     <p className="pg-kicker"><span aria-hidden="true"></span>{c.intro}</p>
-    <h2 id="pg-title">{c.title}</h2>
+    <h2 id="pg-title">{c.title}<br/><span>{c.title2}</span></h2>
     <p className="pg-lede">{c.description}</p>
     <button type="button" className="pg-cta" onClick={onStart}>{c.start}<GlyphIcon name="arrow"/></button>
     <p className="pg-disclaimer">{c.disclaimer}</p>
    </div>
-   <div className="pg-visual">
-    <div className="pg-example">
-      <div className="pg-example-heading"><span className="pg-symbol"><GlyphIcon name="file"/></span><span>{c.glimpse}</span><span className="pg-example-stage">{c.exampleStage}</span></div>
-      <h3>{c.sampleCase}</h3><p className="pg-muted">{c.sampleLocation}</p>
-      <div className="pg-example-divider"/>
-      <p className="pg-small-heading">{c.evidence}</p>
-      <ul className="pg-checks">{c.sampleChecks.map((label,i)=><li key={label}>
-       <span className={i===2?'pg-check-pending':'pg-check-done'} aria-hidden="true">{i===2?'!':<GlyphIcon name="check"/>}</span>
-       <span>{label}</span></li>)}</ul>
-      <div className="pg-ai-preview"><div><GlyphIcon name="spark"/><b>{c.ai}</b></div><p>{c.sampleAdvice}</p></div>
-      <div className="pg-human"><GlyphIcon name="shield"/><span>{c.officer}</span></div>
+   <figure className="pg-visual" aria-label={c.example}>
+    <figcaption className="pg-example-label"><span>{c.example}</span><span>VR-1047</span></figcaption>
+    <div className="pg-case-visual">
+      <div className="pg-evidence">
+       <div className="pg-visual-title"><GlyphIcon name="file"/><strong>{c.evidence}</strong></div>
+       <ul className="pg-checks">{c.sampleChecks.map((label,i)=><li key={label}>
+        <span className={i===2?'pg-check-pending':'pg-check-done'} aria-hidden="true">{i===2?'!':<GlyphIcon name="check"/>}</span>
+        <span>{label}<span className="sr-only">, {i===2?c.pending:c.checked}</span></span></li>)}</ul>
+      </div>
+      <div className="pg-visual-arrow" aria-hidden="true"><GlyphIcon name="arrow"/></div>
+      <div className="pg-advice">
+       <GlyphIcon name="spark"/><span>{c.ai}</span><strong>{c.advice}</strong>
+      </div>
+      <div className="pg-visual-arrow" aria-hidden="true"><GlyphIcon name="arrow"/></div>
+      <div className="pg-decision"><GlyphIcon name="shield"/><span>{c.decision}</span><strong>{c.decisionDetail}</strong></div>
     </div>
-   </div>
+    <div className="pg-human"><GlyphIcon name="shield"/><span>{c.officer}</span></div>
+   </figure>
   </section>
   <section className="pg-workflow" aria-labelledby="pg-workflow-title">
-   <div className="pg-section-intro"><h2 id="pg-workflow-title">{c.workflowTitle}</h2><p>{c.workflowSub}</p></div>
-   <ol className="pg-role-list">{c.roles.map((role,i)=><li key={role.title} className="pg-role">
-    <div className="pg-role-heading"><div className="pg-role-icon"><GlyphIcon name={roleGlyphs[i]}/></div><span className="pg-step">{String(i+1).padStart(2,'0')}</span></div>
-    <h3>{role.title}</h3><p className="pg-role-task">{role.task}</p>
-    <dl className="pg-role-detail">
-     <div><dt>{c.evidenceLabel}</dt><dd>{role.evidence}</dd></div>
-     <div><dt>{c.aiLabel}</dt><dd>{role.ai}</dd></div>
-     <div><dt>{c.resultLabel}</dt><dd>{role.output}</dd></div>
-    </dl>
-   </li>)}</ol>
+    <div className="pg-section-intro"><h2 id="pg-workflow-title">{c.workflowTitle}</h2><p>{c.workflowSub}</p></div>
+    <ol className="pg-role-list">{c.roles.map((role,i)=><li key={role.title} className="pg-role">
+      <div className="pg-role-track"><div className="pg-role-icon"><GlyphIcon name={roleGlyphs[i]}/><span className="pg-step">{i+1}</span></div>{i<2&&<div className="pg-track-arrow" aria-hidden="true"><GlyphIcon name="arrow"/></div>}</div>
+      <div className="pg-role-copy"><h3>{role.title}</h3><p className="pg-role-task">{role.task}</p><p className="pg-role-detail">{role.detail}</p></div>
+    </li>)}</ol>
   </section>
-  <section className="pg-trust" aria-labelledby="pg-trust-title">
-   <div className="pg-section-intro"><h2 id="pg-trust-title">{c.trustTitle}</h2><p>{c.trustSub}</p></div>
-   <div className="pg-trust-grid">{c.trust.map((item,i)=><article key={item.title}><div className="pg-trust-icon"><GlyphIcon name={trustGlyphs[i]}/></div><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
-  </section>
-  <section className="pg-try" aria-labelledby="pg-try-title">
-   <div className="pg-try-text"><h2 id="pg-try-title">{c.tryTitle}</h2><p>{c.tryDescription}</p></div>
-   <button type="button" className="pg-cta" onClick={onStart}>{c.start}<GlyphIcon name="arrow"/></button>
-  </section>
+  <div className="pg-trust" role="list">{c.trust.map((item,i)=><div key={item} role="listitem"><GlyphIcon name={trustGlyphs[i]}/><span>{item}</span></div>)}</div>
   <p className="pg-note">{c.note}</p>
  </main>;
 }
