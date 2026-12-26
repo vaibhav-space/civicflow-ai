@@ -7,7 +7,7 @@ export const Evidence=z.object({death:z.boolean(),relationship:z.boolean(),recor
 export const Objection=z.enum(['unchecked','none','unresolved']);
 export const Change=z.object({action:z.enum(actions),reason:z.string().trim().min(5).max(600),version:z.number().int().nonnegative()});
 export const CreateCase=z.object({id:z.string().trim().toUpperCase().regex(/^VR-[0-9]{4,8}$/),name:z.string().trim().min(1).max(80),village:z.string().trim().min(1).max(80),gata:z.string().trim().regex(/^[0-9]{1,10}(\/[0-9]{1,5})?$/),khata:z.string().trim().regex(/^[0-9]{1,10}$/)});
-export const CaseSchema=z.object({id:z.string(),name:z.string(),village:z.string(),gata:z.string(),khata:z.string(),stage:z.enum(stages),evidence:Evidence,objection:Objection.default('unchecked'),created:z.string(),version:z.number(),notes:z.string()});
+export const CaseSchema=z.object({id:z.string(),name:z.string(),village:z.string(),gata:z.string(),khata:z.string(),stage:z.enum(stages),evidence:Evidence,objection:Objection.default('unchecked'),created:z.string().datetime({offset:true}),version:z.number().int().nonnegative(),notes:z.string()});
 export type Case=z.infer<typeof CaseSchema>;
 export const emptyEvidence=():Case['evidence']=>({death:false,relationship:false,record:false,fieldReport:false,notice:false});
 export const missing=(c:Case)=> evidenceKeys.filter(k=>!c.evidence[k]);

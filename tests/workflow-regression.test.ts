@@ -5,7 +5,10 @@ import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:net';
-import type {Case} from '../server/domain';
+import {CaseSchema,type Case} from '../server/domain';
+import type {Express} from 'express';
+import type {Pool} from 'pg';
+import {CaseDetailSchema, LoginResponseSchema, AdvisorySchema,type Role} from '../server/contracts';
 const auth=(token:string)=>({Authorization:'Bearer '+token});
 const complete={death:true,relationship:true,record:true,fieldReport:true,notice:true};
 const intakeOnly={...complete,fieldReport:false,notice:false};
@@ -13,8 +16,8 @@ async function freePort():Promise<number>{
  const s=createServer();return await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const a=s.address();if(!a||typeof a==='string') {s.close();return reject(Error('Port allocation failed'));}s.close(e=>e?reject(e):resolve(a.port));});});
 }
 describe.skipIf(process.env.RUN_DB_TESTS!=='1')('HTTP workflow regressions',()=>{
- let app:any,pool:any,pg:EmbeddedPostgres,dir:string;
- let roles:Record<string,string>={};
+ let app:Express,pool:Pool,pg:EmbeddedPostgres,dir:string;
+ const roles:Record<Role,string>={intake:'',field:'',review:''};
  let closeGraph:()=>Promise<void>;
  beforeAll(async()=>{
   process.env.LLM_PROVIDER='mock';
@@ -25,12 +28,12 @@ describe.skipIf(process.env.RUN_DB_TESTS!=='1')('HTTP workflow regressions',()=>
   const m=await import('../server/index');app=m.app;pool=m.pool;
   await pool.query(readFileSync('db/init.sql','utf8'));
   const graph=await import('../server/graph');closeGraph=graph.closeGraph;await graph.setupGraph(process.env.DATABASE_URL);
-  for(const role of ['intake','field','review']){const r=await request(app).post('/api/login').send({role,password:'demo-only'});expect(r.status).toBe(200);roles[role]=r.body.token;}
+  for(const role of ['intake','field','review'] as const){const r=await request(app).post('/api/login').send({role,password:'demo-only'});expect(r.status).toBe(200);roles[role]=LoginResponseSchema.parse(r.body).token;}
  },60000);
  afterAll(async()=>{try{await closeGraph?.();await pool?.end();await new Promise(r=>setTimeout(r,800));await pg?.stop();}finally{if(dir)rmSync(dir,{recursive:true,force:true});}},30000);
- const get=async(id:string,role='intake')=>{const r=await request(app).get('/api/cases/'+id).set(auth(roles[role]));expect(r.status).toBe(200);return r.body;};
- const decision=(id:string,role:string,action:string,version=0)=>request(app).post('/api/cases/'+id+'/decision').set(auth(roles[role])).send({action,version,reason:'Synthetic test reason'});
- const patch=(id:string,role:string,version:number,evidence=complete,notes='Synthetic checked')=>request(app).patch('/api/cases/'+id).set(auth(roles[role])).send({version,evidence,notes});
+ const get=async(id:string,role:Role='intake')=>{const r=await request(app).get('/api/cases/'+id).set(auth(roles[role]));expect(r.status).toBe(200);return CaseDetailSchema.parse(r.body);};
+ const decision=(id:string,role:Role,action:string,version=0)=>request(app).post('/api/cases/'+id+'/decision').set(auth(roles[role])).send({action,version,reason:'Synthetic test reason'});
+ const patch=(id:string,role:Role,version:number,evidence=complete,notes='Synthetic checked')=>request(app).patch('/api/cases/'+id).set(auth(roles[role])).send({version,evidence,notes});
  const seed=async(id:string,stage:Case['stage'],evidence=complete)=>{await pool.query('INSERT INTO cases(id,name,village,gata,khata,stage,evidence,notes,objection) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,'Synthetic applicant','Synthetic village','1','2',stage,JSON.stringify(evidence),'Original test note',evidence.notice?'none':'unchecked']);};
  it('denies malformed login, wrong password and fabricated bearer tokens',async()=>{
   expect((await request(app).post('/api/login').send({role:'admin',password:'demo-only'})).status).toBe(400);
@@ -67,30 +70,30 @@ describe.skipIf(process.env.RUN_DB_TESTS!=='1')('HTTP workflow regressions',()=>
  });
  it('return reopens the previous officer stage and only that role may edit afterward',async()=>{
   await seed('RG-RETURN','field',intakeOnly);
-  const r=await decision('RG-RETURN','field','return');expect(r.status).toBe(200);expect(r.body.stage).toBe('intake');
+  const r=await decision('RG-RETURN','field','return');expect(r.status).toBe(200);expect(CaseSchema.parse(r.body).stage).toBe('intake');
   expect((await patch('RG-RETURN','field',1,intakeOnly)).status).toBe(409);
   expect((await patch('RG-RETURN','intake',1,intakeOnly)).status).toBe(200);
   const d=await get('RG-RETURN');expect(d.case.version).toBe(2);
-  expect(d.events.map((e:any)=>e.kind)).toEqual(['evidence','decision']);expect(d.events[0].actor).toBe('demo-intake');expect(d.events[1].actor).toBe('demo-field');
+  expect(d.events.map(e=>e.kind)).toEqual(['evidence','decision']);expect(d.events[0].actor).toBe('demo-intake');expect(d.events[1].actor).toBe('demo-field');
  });
  it('language-specific AI checkpoints do not share the acknowledgment',async()=>{
   await seed('RG-LANG','intake',intakeOnly);
   const u='/api/cases/RG-LANG/assist';
   const hi=await request(app).post(u).set(auth(roles.intake)).send({lang:'hi',version:0});
   const en=await request(app).post(u).set(auth(roles.intake)).send({lang:'en',version:0});
-  expect(hi.status).toBe(200);expect(en.status).toBe(200);expect(hi.body.suggestion.summary).toMatch(/[\u0900-\u097F]/);expect(en.body.suggestion.summary).toContain('Rule-based');
+  expect(hi.status).toBe(200);expect(en.status).toBe(200);expect(AdvisorySchema.parse(hi.body).suggestion.summary).toMatch(/[\u0900-\u097F]/);expect(AdvisorySchema.parse(en.body).suggestion.summary).toContain('Rule-based');
   expect((await request(app).post(u+'/review').set(auth(roles.intake)).send({lang:'hi',version:0,choice:'dismiss'})).status).toBe(200);
-  expect((await request(app).post(u).set(auth(roles.intake)).send({lang:'en',version:0})).body.review).toBeNull();
+  expect(AdvisorySchema.parse((await request(app).post(u).set(auth(roles.intake)).send({lang:'en',version:0})).body).review).toBeNull();
  });
  it('creates a valid intake case exactly once and prevents non-intake creation',async()=>{
   const payload={id:'VR-9876',name:'Synthetic applicant',village:'Synthetic village',gata:'123',khata:'0012'};
   expect((await request(app).post('/api/cases').set(auth(roles.review)).send(payload)).status).toBe(403);
   expect((await request(app).post('/api/cases').set(auth(roles.intake)).send({...payload,id:'INVALID'})).status).toBe(400);
   const first=await request(app).post('/api/cases').set(auth(roles.intake)).send(payload);
-  expect(first.status).toBe(201);expect(first.body.stage).toBe('intake');expect(first.body.objection).toBe('unchecked');
-  expect(first.body.evidence).toEqual({death:false,relationship:false,record:false,fieldReport:false,notice:false});
+  expect(first.status).toBe(201);const created=CaseSchema.parse(first.body);expect(created.stage).toBe('intake');expect(created.objection).toBe('unchecked');
+  expect(created.evidence).toEqual({death:false,relationship:false,record:false,fieldReport:false,notice:false});
   expect((await request(app).post('/api/cases').set(auth(roles.intake)).send(payload)).status).toBe(409);
-  const d=await get(payload.id);expect(d.events.filter((e:any)=>e.kind==='created')).toHaveLength(1);
+  const d=await get(payload.id);expect(d.events.filter(e=>e.kind==='created')).toHaveLength(1);
  });
  it('unresolved or unchecked objections prevent approval, reviewed none permits officer decision',async()=>{
   const id='RG-OBJECT';await seed(id,'review');
@@ -115,7 +118,7 @@ describe.skipIf(process.env.RUN_DB_TESTS!=='1')('HTTP workflow regressions',()=>
   expect((await request(app).post(u).set(auth(roles.intake)).send({lang:'en',version:0})).status).toBe(200);
   expect((await patch(id,'intake',0,intakeOnly,'Synthetic updated note')).status).toBe(200);
   expect((await request(app).post(u+'/review').set(auth(roles.intake)).send({lang:'en',version:0,choice:'acknowledge'})).status).toBe(409);
-  const d=await get(id);expect(d.case.version).toBe(1);expect(d.events.filter((e:any)=>e.kind==='assistant_review')).toHaveLength(0);
+  const d=await get(id);expect(d.case.version).toBe(1);expect(d.events.filter(e=>e.kind==='assistant_review')).toHaveLength(0);
  });
  it('same advisory and review retried concurrently produce one audit event each, conflicting review is rejected',async()=>{
   await seed('RG-RETRY','intake',intakeOnly);
@@ -126,7 +129,7 @@ describe.skipIf(process.env.RUN_DB_TESTS!=='1')('HTTP workflow regressions',()=>
   expect((await Promise.all([ack('acknowledge'),ack('acknowledge')])).map(r=>r.status)).toEqual([200,200]);
   expect((await ack('dismiss')).status).toBe(409);
   const d=await get('RG-RETRY');expect(d.case.stage).toBe('intake');expect(d.case.version).toBe(0);
-  expect(d.events.filter((e:any)=>e.kind==='assist')).toHaveLength(1);
-  expect(d.events.filter((e:any)=>e.kind==='assistant_review')).toHaveLength(1);
+  expect(d.events.filter(e=>e.kind==='assist')).toHaveLength(1);
+  expect(d.events.filter(e=>e.kind==='assistant_review')).toHaveLength(1);
  });
 });
