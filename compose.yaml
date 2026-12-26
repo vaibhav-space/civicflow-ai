@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: varasat
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro","db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U demo -d varasat"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://demo:demo@db:5432/varasat
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-only}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4.1-mini}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db-data:
