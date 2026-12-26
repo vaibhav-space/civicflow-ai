@@ -1,5 +1,7 @@
 # CivicFlow AI
 
+[![Verification](https://github.com/vaibhav-space/civicflow-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vaibhav-space/civicflow-ai/actions/workflows/ci.yml)
+
 **Human-in-the-loop AI case management for land inheritance workflows.**
 
 Varasat Sahayak (वरासत सहायक) is a Hindi-first training prototype for revenue officers. An application moves through three officer roles; AI identifies evidence gaps, while only officers can change the case or issue a simulated decision.
