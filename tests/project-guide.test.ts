@@ -20,6 +20,10 @@ describe('bilingual project introduction', () => {
     ])
       expect(html).toContain(label);
     expect(html).toContain('lang="en"');
+    expect(html).toContain('See the workflow in action.');
+    expect(html).toContain('/media/civicflow-walkthrough.mp4');
+    expect(html).toContain('preload="metadata"');
+    expect(html).not.toContain('autoplay');
     expect(html.match(/Open training demo/g)).toHaveLength(1);
   });
   it('provides corresponding Hindi content and training disclaimers', () => {
@@ -34,6 +38,8 @@ describe('bilingual project introduction', () => {
     ])
       expect(html).toContain(label);
     expect(html).toContain('lang="hi"');
+    expect(html).toContain('काम करने की प्रक्रिया देखें।');
+    expect(html).toContain('/media/civicflow-walkthrough.mp4');
     expect(html.match(/प्रशिक्षण डेमो खोलें/g)).toHaveLength(1);
   });
 });

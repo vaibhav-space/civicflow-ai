@@ -1240,3 +1240,51 @@
     font-size: 0.7rem;
   }
 }
+
+/* A short, click-to-play walkthrough complements the visual story. */
+.pg-walkthrough {
+  max-width: 100%;
+  margin: 44px auto 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--pg-border);
+  border-radius: 18px;
+}
+.pg-walkthrough-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+.pg-guide .pg-walkthrough-heading h2 {
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  letter-spacing: -0.025em;
+}
+.pg-walkthrough-heading span {
+  color: var(--pg-muted);
+  font-size: 0.9rem;
+}
+.pg-walkthrough-video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #152e2b;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.pg-walkthrough-video:focus-visible {
+  outline: 3px solid var(--pg-brand);
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .pg-walkthrough {
+    margin-top: 24px;
+    padding: 14px;
+  }
+  .pg-walkthrough-heading {
+    margin-bottom: 12px;
+  }
+}

@@ -18,6 +18,14 @@ const request = async (path, method = 'GET', body, token) =>
 const home = await request('/');
 assert.equal(home.status, 200);
 assert.match(await home.text(), /<div id="root"/);
+const media = await fetch(base + '/media/civicflow-walkthrough.mp4', {
+  headers: { Range: 'bytes=0-1023' },
+});
+assert.equal(media.status, 206);
+assert.match(media.headers.get('content-type') || '', /video\/mp4/);
+assert.equal((await media.arrayBuffer()).byteLength, 1024);
+assert.equal((await fetch(base + '/media/civicflow-walkthrough-poster.jpg')).status, 200);
+
 const health = await request('/healthz');
 assert.equal(health.status, 200);
 assert.deepEqual(await health.json(), { status: 'ok' });

@@ -48,6 +48,51 @@ try {
   page.on('pageerror', (e) => failures.push(e.message));
   await page.goto(url);
   await page.getByRole('button', { name: 'प्रशिक्षण डेमो खोलें' }).first().waitFor();
+  const mediaResponse = await fetch(url + '/media/civicflow-walkthrough.mp4', {
+    headers: { Range: 'bytes=0-1023' },
+  });
+  assert.equal(mediaResponse.status, 206, 'walkthrough supports HTTP range requests');
+  assert.match(mediaResponse.headers.get('content-type') || '', /video\/mp4/);
+  assert.equal((await mediaResponse.arrayBuffer()).byteLength, 1024);
+  const posterResponse = await fetch(url + '/media/civicflow-walkthrough-poster.jpg');
+  assert.equal(posterResponse.status, 200);
+  const player = page.locator('video.pg-walkthrough-video');
+  await page.getByRole('heading', { name: 'काम करने की प्रक्रिया देखें।' }).waitFor();
+  assert.equal(
+    await player.evaluate((video) => video.controls && !video.autoplay && video.paused),
+    true,
+    'walkthrough is user-controlled and never autoplays',
+  );
+  const supportsMp4 = await player.evaluate((video) =>
+    Boolean(video.canPlayType('video/mp4; codecs="avc1.640028"')),
+  );
+  if (localMac || supportsMp4) {
+    await player.evaluate(async (video) => {
+      video.muted = true;
+      await video.play();
+    });
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    assert.ok(await player.evaluate((video) => Math.abs(video.duration - 81) < 2));
+    await player.evaluate((video) => video.pause());
+  } else {
+    console.log(
+      'Bundled browser lacks MP4 decoding; verified player markup and HTTP range instead.',
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await player.scrollIntoViewIfNeeded();
+  assert.ok(
+    await player.evaluate((video) => video.getBoundingClientRect().width <= window.innerWidth),
+  );
+  if (localMac || supportsMp4) {
+    await player.evaluate(async (video) => {
+      const start = video.currentTime;
+      await video.play();
+      return start;
+    });
+    await player.evaluate((video) => video.pause());
+  }
+  await page.screenshot({ path: join(screens, 'walkthrough-mobile.png') });
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(
@@ -58,6 +103,9 @@ try {
   }
   await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
   await page.getByRole('button', { name: 'Open training demo' }).first().waitFor();
+  await page.getByRole('heading', { name: 'See the workflow in action.' }).waitFor();
+  await player.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(screens, 'walkthrough-desktop.png') });
   await page.screenshot({ path: join(screens, 'overview-en.png'), fullPage: true });
   await page.getByRole('combobox', { name: 'Language' }).selectOption('hi');
   await page.getByRole('button', { name: 'प्रशिक्षण डेमो खोलें' }).first().click();
@@ -190,7 +238,7 @@ try {
   assert.deepEqual(failures, []);
   console.log('Screenshots: ' + screens);
   console.log(
-    'PASS browser smoke: bilingual overview, first-login role guides, skip/reopen/persistence, Hindi default and assist, English language persistence, human acknowledgement, English switch, intake case creation, objection gate, intake -> field -> review -> approval through 3 role sessions and 5 viewport overflow checks.',
+    'PASS browser smoke: walkthrough asset and bilingual overview, first-login role guides, skip/reopen/persistence, Hindi default and assist, English language persistence, human acknowledgement, English switch, intake case creation, objection gate, intake -> field -> review -> approval through 3 role sessions and 5 viewport overflow checks.',
   );
 } finally {
   await browser?.close();

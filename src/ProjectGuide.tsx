@@ -36,6 +36,10 @@ const guideCopy = {
     description:
       'An inheritance application moves through three officers. AI highlights missing evidence; people make every decision.',
     start: 'Open training demo',
+    videoTitle: 'See the workflow in action.',
+    videoLabel: 'CivicFlow AI walkthrough',
+    videoDuration: '1 min 21 sec · English captions',
+    videoFallback: 'Download the walkthrough video',
     disclaimer: 'Independent prototype · Synthetic data · No government affiliation',
     example: 'ILLUSTRATIVE CASE',
     evidence: 'Evidence checklist',
@@ -127,6 +131,10 @@ const guideCopy = {
     description:
       'वरासत का आवेदन तीन अधिकारियों के पास जाता है। AI बाकी प्रमाण बताता है; हर निर्णय अधिकारी लेते हैं।',
     start: 'प्रशिक्षण डेमो खोलें',
+    videoTitle: 'काम करने की प्रक्रिया देखें।',
+    videoLabel: 'CivicFlow AI का वीडियो परिचय',
+    videoDuration: '1 मिनट 21 सेकंड · अंग्रेज़ी कैप्शन',
+    videoFallback: 'वीडियो डाउनलोड करें',
     disclaimer: 'स्वतंत्र प्रोटोटाइप · काल्पनिक डेटा · सरकारी संबद्धता या आधिकारिक आदेश नहीं',
     example: 'काल्पनिक आवेदन का उदाहरण',
     evidence: 'प्रमाण सूची',
@@ -295,6 +303,23 @@ export function ProjectGuide({ lang, onStart }: GuideProps) {
             <span>{c.officer}</span>
           </div>
         </figure>
+      </section>
+      <section className="pg-walkthrough" aria-labelledby="pg-video-title">
+        <div className="pg-walkthrough-heading">
+          <h2 id="pg-video-title">{c.videoTitle}</h2>
+          <span>{c.videoDuration}</span>
+        </div>
+        <video
+          className="pg-walkthrough-video"
+          aria-label={c.videoLabel}
+          controls
+          playsInline
+          preload="metadata"
+          poster="/media/civicflow-walkthrough-poster.jpg"
+        >
+          <source src="/media/civicflow-walkthrough.mp4" type="video/mp4" />
+          <a href="/media/civicflow-walkthrough.mp4">{c.videoFallback}</a>
+        </video>
       </section>
       <section className="pg-story-section pg-before-section" aria-labelledby="pg-before-title">
         <div className="pg-story-head">

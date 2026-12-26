@@ -10,6 +10,8 @@ Varasat Sahayak (वरासत सहायक) is a Hindi-first training prot
 
 ![CivicFlow AI product overview](docs/screenshots/product-overview.png)
 
+[Watch the 81-second project walkthrough](public/media/civicflow-walkthrough.mp4). The same video is available on the app homepage.
+
 > Built by [Vaibhav Dubey](https://github.com/vaibhav-space). Synthetic records only. No government affiliation, legal authority, or production deployment is claimed.
 
 ## Why this project?
