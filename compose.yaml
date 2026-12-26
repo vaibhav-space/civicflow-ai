@@ -15,6 +15,7 @@ services:
   app:
     build: .
     environment:
+      HOST: 0.0.0.0
       DATABASE_URL: postgres://demo:demo@db:5432/varasat
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-only}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}

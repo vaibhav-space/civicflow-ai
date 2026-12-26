@@ -1,8 +1,11 @@
 CREATE TABLE IF NOT EXISTS cases(id text PRIMARY KEY,name text NOT NULL,village text NOT NULL,gata text NOT NULL,khata text NOT NULL, stage text NOT NULL CHECK(stage IN ('intake','field','review','approved','rejected')),evidence jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), version integer NOT NULL DEFAULT 0,notes text NOT NULL DEFAULT '');
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS objection text NOT NULL DEFAULT 'unchecked' CHECK(objection IN ('unchecked','none','unresolved'));
 CREATE TABLE IF NOT EXISTS events(id bigserial PRIMARY KEY,case_id text REFERENCES cases(id),kind text NOT NULL,actor text NOT NULL,detail jsonb NOT NULL,created timestamptz NOT NULL DEFAULT now());
-INSERT INTO cases(id,name,village,gata,khata,stage,evidence,created,notes) VALUES
-('VR-1042','काल्पनिक आवेदक A','देवपुर (काल्पनिक)','108','00125','intake','{"death":true,"relationship":false,"record":true,"fieldReport":false,"notice":false}',now()-interval '12 days','संबंध प्रमाण की जाँच शेष है।'),
-('VR-1047','काल्पनिक आवेदक B','हरिपुर (काल्पनिक)','42','00031','field','{"death":true,"relationship":true,"record":true,"fieldReport":false,"notice":false}',now()-interval '8 days','स्थल निरीक्षण शेष।'),
-('VR-1053','काल्पनिक आवेदक C','रामपुर (काल्पनिक)','57','00019','review','{"death":true,"relationship":true,"record":true,"fieldReport":true,"notice":true}',now()-interval '4 days','अधिकारी समीक्षा हेतु तैयार।'),
-('VR-1061','काल्पनिक आवेदक D','सोनपुर (काल्पनिक)','12','00071','intake','{"death":false,"relationship":false,"record":false,"fieldReport":false,"notice":false}',now()-interval '1 day','प्रमाण प्राप्त करना शेष।') ON CONFLICT DO NOTHING;
+INSERT INTO cases(id,name,village,gata,khata,stage,evidence,objection,created,notes) VALUES
+('VR-1042','काल्पनिक आवेदक A','देवपुर (काल्पनिक)','108','00125','intake','{"death":true,"relationship":false,"record":true,"fieldReport":false,"notice":false}','unchecked',now()-interval '12 days','संबंध प्रमाण की जाँच शेष है।'),
+('VR-1047','काल्पनिक आवेदक B','हरिपुर (काल्पनिक)','42','00031','field','{"death":true,"relationship":true,"record":true,"fieldReport":false,"notice":false}','unchecked',now()-interval '8 days','स्थल निरीक्षण शेष।'),
+('VR-1053','काल्पनिक आवेदक C','रामपुर (काल्पनिक)','57','00019','review','{"death":true,"relationship":true,"record":true,"fieldReport":true,"notice":true}','none',now()-interval '4 days','अधिकारी समीक्षा हेतु तैयार।'),
+('VR-1061','काल्पनिक आवेदक D','सोनपुर (काल्पनिक)','12','00071','intake','{"death":false,"relationship":false,"record":false,"fieldReport":false,"notice":false}','unchecked',now()-interval '1 day','प्रमाण प्राप्त करना शेष।'),
+('VR-1070','काल्पनिक आवेदक E','सोनपुर (काल्पनिक)','81','00038','review','{"death":true,"relationship":true,"record":true,"fieldReport":true,"notice":true}','unresolved',now()-interval '16 days','प्रशिक्षण मामला: आपत्ति का समाधान शेष।'),
+('VR-1076','काल्पनिक आवेदक F','हरिपुर (काल्पनिक)','12/1','00045','approved','{"death":true,"relationship":true,"record":true,"fieldReport":true,"notice":true}','none',now()-interval '6 days','प्रशिक्षण मामला: जाँच पूरी हुई।') ON CONFLICT DO NOTHING;
 INSERT INTO events(case_id,kind,actor,detail) SELECT id,'created','seed','{"note":"Synthetic demo case"}' FROM cases c WHERE NOT EXISTS (SELECT 1 FROM events e WHERE e.case_id=c.id);
