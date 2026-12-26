@@ -369,7 +369,7 @@ function App() {
   );
   async function api<T>(
     path: string,
-    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+    schema: z.ZodType<T, unknown>,
     method = 'GET',
     data?: unknown,
   ): Promise<T> {
