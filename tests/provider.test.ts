@@ -1,0 +1,14 @@
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {requestSuggestion,resolveProvider} from '../server/provider';
+const input={stage:'intake',missing:['Field report'],lang:'en' as const};
+const answer={summary:'Verify evidence',next:['Inspect field report']};
+const mockResponse=()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(answer)}}]}),{status:200});
+afterEach(()=>vi.unstubAllGlobals());
+describe('provider adapters',()=>{
+ it('mock default never requests a credential',()=>expect(resolveProvider({}).provider).toBe('mock'));
+ it('OpenAI correct endpoint, key, model and JSON handling',async()=>{const fetch=vi.fn(async()=>mockResponse());vi.stubGlobal('fetch',fetch);const c=resolveProvider({LLM_PROVIDER:'openai',OPENAI_API_KEY:'synthetic-openai',LLM_BASE_URL:'https://irrelevant.example/v1'});expect(await requestSuggestion(c,input)).toEqual(answer);const [url,options]=fetch.mock.calls[0] as unknown as [string,RequestInit];expect(url).toBe('https://api.openai.com/v1/chat/completions');expect(options.headers).toMatchObject({Authorization:'Bearer synthetic-openai'});expect(JSON.parse(String(options.body))).toMatchObject({model:'gpt-4.1-mini',response_format:{type:'json_object'}})});
+ it('Gemini correct endpoint, key, model and JSON handling',async()=>{const fetch=vi.fn(async()=>mockResponse());vi.stubGlobal('fetch',fetch);const c=resolveProvider({LLM_PROVIDER:'gemini',GEMINI_API_KEY:'synthetic-gemini'});expect(await requestSuggestion(c,input)).toEqual(answer);const [url,options]=fetch.mock.calls[0] as unknown as [string,RequestInit];expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');expect(options.headers).toMatchObject({Authorization:'Bearer synthetic-gemini'});expect(JSON.parse(String(options.body))).toMatchObject({model:'gemini-3.5-flash-lite',response_format:{type:'json_object'}})});
+ it('model override and compatible URL normalization',()=>expect(resolveProvider({LLM_PROVIDER:'compatible',LLM_API_KEY:'demo',LLM_MODEL:'local-model',LLM_BASE_URL:'https://proxy.example/v1/'})).toMatchObject({model:'local-model',endpoint:'https://proxy.example/v1/chat/completions'}));
+ it('missing Gemini key cannot initiate HTTP request',async()=>{const fetch=vi.fn();vi.stubGlobal('fetch',fetch);await expect(requestSuggestion(resolveProvider({LLM_PROVIDER:'gemini'}),input)).rejects.toThrow();expect(fetch).not.toHaveBeenCalled()});
+ it('provider rejection and malformed output throw for safe fallback',async()=>{const fetch=vi.fn(async()=>new Response('{}',{status:429}));vi.stubGlobal('fetch',fetch);await expect(requestSuggestion(resolveProvider({LLM_PROVIDER:'gemini',GEMINI_API_KEY:'fake'}),input)).rejects.toThrow();fetch.mockImplementation(async()=>new Response(JSON.stringify({choices:[{message:{content:'{"summary":3}'}}]})));await expect(requestSuggestion(resolveProvider({LLM_PROVIDER:'openai',OPENAI_API_KEY:'fake'}),input)).rejects.toThrow()});
+});

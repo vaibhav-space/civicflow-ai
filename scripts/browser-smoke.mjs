@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core';import bundled from '@sparticuz/chromiu
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
-const child=spawn(process.execPath,['--import','tsx','scripts/demo.ts'],{stdio:['pipe','inherit','inherit']});
+const child=spawn(process.execPath,['--import','tsx','scripts/demo.ts'],{stdio:['pipe','inherit','inherit'],env:{...process.env,LLM_PROVIDER:'mock'}});
 let browser;
 try {
 for(let i=0;i<40;i++){try{const res=await fetch('http://127.0.0.1:3001');if(res.ok)break}catch{}if(i===39)throw Error('Demo server failed to start');await new Promise(r=>setTimeout(r,500));}
