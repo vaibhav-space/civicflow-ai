@@ -8,9 +8,13 @@
     "build": "tsc --noEmit && vite build",
     "start": "node --import tsx server/index.ts",
     "test": "vitest run",
-    "test:integration": "RUN_DB_TESTS=1 vitest run tests/api.test.ts",
+    "test:integration": "RUN_DB_TESTS=1 vitest run tests/api.test.ts tests/workflow-regression.test.ts",
     "demo:local": "node --import tsx scripts/demo.ts",
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:all": "RUN_DB_TESTS=1 vitest run",
+    "eval": "node --import tsx evals/run.ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"tests/**/*.ts\" \"evals/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"vite.config.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"tests/**/*.ts\" \"evals/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"vite.config.ts\""
   },
   "dependencies": {
     "@langchain/core": "^1.0.0",
@@ -37,6 +41,7 @@
     "concurrently": "^9.2.0",
     "embedded-postgres": "^19.0.0-beta.20",
     "playwright-core": "^1.66.1",
+    "prettier": "3.6.2",
     "supertest": "^7.1.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",
