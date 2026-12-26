@@ -4,6 +4,8 @@ import { priority, CaseSchema, Objection, type Case, type Action } from '../serv
 import {z} from 'zod';
 import {RoleSchema,LanguageSchema,CaseListSchema,CaseDetailSchema,LoginResponseSchema,AdvisorySchema,ReviewResponseSchema,ErrorResponseSchema,type Role,type Language,type Advisory,type HistoryEvent,type CaseDetail} from '../server/contracts';
 import './style.css';
+import {ProjectGuide} from './ProjectGuide';
+import OnboardingGuide from './OnboardingGuide';
 
 type Lang=Language;
 type Detail=CaseDetail;
@@ -46,6 +48,8 @@ function App(){
  const [lang,setLang]=useState<Lang>(()=>localStorage.getItem('language')==='en'?'en':'hi');
  const d=dct[lang],i=lang==='hi'?0:1;
  const [token,setToken]=useState(sessionStorage.getItem('token')||''),[role,setRole]=useState<Role>(()=>{const r=RoleSchema.safeParse(sessionStorage.getItem('role'));return r.success?r.data:'intake'}),[password,setPassword]=useState('demo-only');
+ const [entry,setEntry]=useState<'home'|'login'>(()=>sessionStorage.getItem('token')?'login':'home');
+ const loginHeading=useRef<HTMLHeadingElement>(null);
  const [cases,setCases]=useState<Case[]>([]),[detail,setDetail]=useState<Detail|null>(null),[q,setQ]=useState(''),[filter,setFilter]=useState('all');
  const [reason,setReason]=useState(''),[suggestion,setSuggestion]=useState<Advisory|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[savedNotice,setSavedNotice]=useState(false),[mobileDetail,setMobileDetail]=useState(false),[copyStatus,setCopyStatus]=useState('');
  const [createOpen,setCreateOpen]=useState(false),[draft,setDraft]=useState({id:'',name:'',village:'',gata:'',khata:''});
@@ -59,12 +63,13 @@ function App(){
  async function api<T>(path:string,schema:z.ZodType<T,z.ZodTypeDef,unknown>,method='GET',data?:unknown):Promise<T>{
    const response=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data===undefined?undefined:JSON.stringify(data)});
    const payload:unknown=await response.json().catch(()=>({}));
-   if(response.status===401&&path!=='/login'){sessionStorage.removeItem('token');setToken('');setDetail(null);setDirty(false);throw Error(d.loginExpired)}
+   if(response.status===401&&path!=='/login'){sessionStorage.removeItem('token');setToken('');setEntry('login');setDetail(null);setDirty(false);throw Error(d.loginExpired)}
    if(!response.ok){const result=ErrorResponseSchema.safeParse(payload);throw Error(result.success?result.data.error:'Request failed')}return schema.parse(payload);
  }
  async function refresh(id?:string){setCases(await api('/cases',CaseListSchema));if(id)setDetail(await api('/cases/'+id,CaseDetailSchema))}
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=''};if(dirty||createOpen&&Object.values(draft).some(Boolean))window.addEventListener('beforeunload',warn);return ()=>window.removeEventListener('beforeunload',warn)},[dirty,createOpen,draft]);
  useEffect(()=>{if(error)errorRef.current?.focus()},[error]);
+ useEffect(()=>{if(!token&&entry==='login')loginHeading.current?.focus()},[entry,token]);
  useEffect(()=>{document.documentElement.lang=lang;localStorage.setItem('language',lang)},[lang]);
  useEffect(()=>{if(token)refresh().catch(e=>setError(localError(e.message,lang)))},[token]);
  useEffect(()=>{if(mobileDetail&&detail&&window.matchMedia('(max-width:760px)').matches){workRef.current?.scrollIntoView({behavior:'smooth',block:'start'});workRef.current?.focus({preventScroll:true})}},[mobileDetail,detail?.case.id]);
@@ -85,14 +90,15 @@ function App(){
     <div className="brand"><span className="mark" aria-hidden="true">{lang==='hi'?'व':'V'}</span><div><h1>{d.title}</h1><small>{d.tag}</small></div></div>
     <div className="controls header-controls">{token&&<span className="rolechip"><small>{d.activeRole}</small><b>{st[role][i]}</b></span>}
       <select className="language" aria-label="Language" disabled={busy} value={lang} onChange={e=>{setLang(LanguageSchema.parse(e.target.value));setSuggestion(null)}}><option value="hi">हिंदी</option><option value="en">English</option></select>
+      {token&&<OnboardingGuide role={role} lang={lang}/>}
       {token&&<button disabled={busy||dirty||createOpen} className="logout" onClick={()=>{sessionStorage.removeItem('token');sessionStorage.removeItem('role');setToken('');setDetail(null);setMobileDetail(false);setCreateOpen(false);setSuggestion(null)}}>{d.logout}</button>}
     </div>
   </header>
   <div className="notice"><Icon name="alert"/><span>{d.demo}</span>{busy&&<span className="working"><span className="spinner" aria-hidden="true"/>{d.busy}</span>}</div>
   {error&&(!token||!c||createOpen)&&<div ref={errorRef} tabIndex={-1} role="alert" className="error"><Icon name="alert"/>{error}</div>}
   <div className="sr-only" role="status" aria-live="polite">{busy?d.busy:savedNotice?d.saved:''}</div>
-  {!token?
-    <main className="login"><div className="login-sign"><Icon name="folder"/></div><h2>{d.login}</h2><p className="subtle">{d.loginHint}</p><form onSubmit={e=>{e.preventDefault();run(async()=>{const r=await api('/login',LoginResponseSchema,'POST',{password,role});sessionStorage.setItem('token',r.token);sessionStorage.setItem('role',role);setToken(r.token)})}}><label>{d.role}<select value={role} onChange={e=>setRole(RoleSchema.parse(e.target.value))}>{order.map(k=><option key={k} value={k}>{st[k][i]}</option>)}</select></label><label>{d.pass}<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary full" disabled={busy}>{busy?d.busy:d.login}<Icon name="arrow"/></button></form></main>:
+  {!token?entry==='home'?<ProjectGuide lang={lang} onStart={()=>{setError('');setEntry('login')}}/>:
+    <main className="login"><div className="login-sign"><Icon name="folder"/></div><h2 ref={loginHeading} tabIndex={-1}>{d.login}</h2><p className="subtle">{d.loginHint}</p><form onSubmit={e=>{e.preventDefault();run(async()=>{const r=await api('/login',LoginResponseSchema,'POST',{password,role});sessionStorage.setItem('token',r.token);sessionStorage.setItem('role',role);setToken(r.token)})}}><label>{d.role}<select value={role} onChange={e=>setRole(RoleSchema.parse(e.target.value))}>{order.map(k=><option key={k} value={k}>{st[k][i]}</option>)}</select></label><label>{d.pass}<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary full" disabled={busy}>{busy?d.busy:d.login}<Icon name="arrow"/></button></form><button className="text-button" onClick={()=>{setError('');setEntry('home')}}>{hi?'परिचय पर लौटें':'Back to overview'}</button></main>:
     <main className="layout" aria-busy={busy}>
       <aside className={mobileDetail?'queue-panel mobile-hidden':'queue-panel'} ref={queueRef} tabIndex={-1}>
         <div className="queue-heading"><h2>{d.queue}</h2><span className="count">{cases.length}</span></div>
