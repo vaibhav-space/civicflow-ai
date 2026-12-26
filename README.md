@@ -81,6 +81,21 @@ No separate frontend, backend or database setup is needed. The Git-backed Compos
 
 For a shared showcase, keep data fictional, use HTTPS and optionally restrict public access with EasyPanel's Basic Auth. This app uses a shared training role passphrase, not production identity. Back up the named PostgreSQL volume before changing or deleting the Compose service; recreating containers does not delete it. See [EasyPanel Compose service documentation](https://easypanel.io/docs/services/compose). The deployment package is a repository configuration; no server is deployed by adding it.
 
+### EasyPanel App service with an existing database
+
+If you already have a dedicated, initialized PostgreSQL database, use **New Service → App → GitHub → Dockerfile**. Set repository `vaibhav-space/civicflow-ai`, branch `main`, Build Path `/`, Dockerfile `Dockerfile`. In the App service's **Environment** editor, save these runtime variables (replace placeholders; never commit your credentials):
+
+```dotenv
+DATABASE_URL=postgres://<user>:<password>@<database-host>:<port>/<database-name>
+HOST=0.0.0.0
+PORT=3001
+DEMO_PASSWORD=<unique-strong-passphrase>
+REQUIRE_STRONG_DEMO_PASSWORD=true
+LLM_PROVIDER=mock
+```
+
+If the database is empty, initialize only the dedicated database using `db/init.sql` before deploying. Save the environment and click **Deploy**, then set domain target port `3001`. The startup log prints the database host, port and name without the credentials. In production, the application refuses to start if `DATABASE_URL` is missing rather than silently trying PostgreSQL inside the app container. See [EasyPanel App service documentation](https://easypanel.io/docs/services/app#environment).
+
 ## Walk through a synthetic case
 
 1. **Intake:** open VR-1042, request advice, acknowledge it, check relationship proof, save, enter a reason and advance.
@@ -113,7 +128,7 @@ npm run test:browser
 
 | Verification | Observed result |
 | --- | --- |
-| Automated regression suite | 42/42 passed: 21 domain/provider, 16 real PostgreSQL API, 5 UI component tests |
+| Automated regression suite | 46/46 passed: 21 domain/provider, 16 real PostgreSQL API, 5 UI component, 4 database runtime configuration tests |
 | Offline fixture evaluation | 25/25 passed, including missing evidence, model protocol failures, synthetic prompt injection and immutable case state |
 | Browser workflow | Three officer roles, onboarding, bilingual persistence, objection gate, approval and 5 viewport overflow checks passed |
 | Actual Gemini smoke | One synthetic Hindi field advisory through Express, PostgreSQL-backed LangGraph and Gemini 3.5 Flash-Lite returned HTTP 200, schema-valid `mode: llm`; human acknowledgement persisted without changing the case stage |

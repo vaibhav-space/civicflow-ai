@@ -18,6 +18,7 @@ import {
   decisionEvidence,
 } from './domain';
 import { assist, review, setupGraph } from './graph';
+import { resolveDatabaseConfig } from './config';
 import {
   DbCaseSchema,
   CaseListSchema,
@@ -31,7 +32,8 @@ import {
   RoleSchema,
   type Role,
 } from './contracts';
-const DATABASE_URL = process.env.DATABASE_URL || 'postgres://demo:demo@localhost:5432/varasat';
+const databaseConfig = resolveDatabaseConfig();
+const DATABASE_URL = databaseConfig.connectionString;
 const pool = new pg.Pool({ connectionString: DATABASE_URL });
 const app = express();
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -277,6 +279,9 @@ export async function start() {
   ) {
     throw Error('Set a unique demo passphrase of at least 16 characters before hosting.');
   }
+  console.log(
+    `Database endpoint: ${databaseConfig.host}:${databaseConfig.port}/${databaseConfig.database}`,
+  );
   await pool.query(
     `ALTER TABLE cases ADD COLUMN IF NOT EXISTS objection text NOT NULL DEFAULT 'unchecked' CHECK(objection IN ('unchecked','none','unresolved'))`,
   );
