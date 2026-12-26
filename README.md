@@ -1,4 +1,50 @@
-# Varasat Sahayak
+# Varasat Sahayak | वरासत सहायक
+
+**A Hindi-first, human-controlled AI workflow for training revenue officers.**
+
+![Hindi-first case workbench](docs/screenshots/hindi-workbench.png)
+
+A fictional application demonstrates how a revenue officer could review inheritance evidence without handing government decisions to a model. The worklist prioritizes cases, explains each stage, preserves evidence and reasons, and records every action.
+
+> Built by [Vaibhav Dubey](https://github.com/vaibhav-space). Synthetic data only; not affiliated with any government body or official title registry.
+
+## What makes it useful
+- Three roles and version-checked progression from intake through field verification to decision review.
+- Stage-specific evidence and clear next action: missing documents, progress, save/discard and reasons.
+- Persistent LangGraph checkpoints interrupt for explicit human acknowledgement; the model cannot approve, reject or mutate cases.
+- Transactional status changes and audit events in PostgreSQL, plus race/stale guards.
+- Hindi/English accessible workbench with responsive queue-to-detail navigation, priority filters and copyable synthetic handoff summary.
+- Configurable OpenAI/Gemini-compatible provider, schema validation, bounded request and deterministic fallback.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  U[Officer · Hindi/English workbench] --> A[Express REST API · demo role session]
+  A --> D[Domain transition + evidence rules]
+  D --> P[(PostgreSQL cases + audit)]
+  A --> G[LangGraph check → structured advice]
+  G --> M[Mock / OpenAI / Gemini / compatible]
+  G --> H[Persistent checkpoint · interrupt]
+  H --> U
+  U -->|acknowledge or dismiss| H
+  U -->|explicit decision + reason| D
+  H -. cannot decide .-> P
+```
+
+The database is authoritative. Advisory state is version, stage, language, model and provider specific; human acknowledgement is separate from the official transition.
+
+## Demo walkthrough
+1. Start with the intake role and the demo password. Open synthetic application VR-1042. Inspect the required evidence and AI advice; acknowledge or dismiss it.
+2. Check relationship proof, save, provide a reason, and advance to field verification.
+3. Log out and choose field verification; check field report, save, explain and advance.
+4. Log in with decision review; check notice/objections, record a reason, and approve. The final record is read-only with full audit history.
+5. Switch between Hindi and English, try the higher-priority filter, and copy a training handoff summary. It explicitly is not an official order.
+
+![English case view](docs/screenshots/english-workbench.png)
+![Final decision and audit](docs/screenshots/approved-audit.png)
+
+## Reference and limitations
 Synthetic training records only. AI receives checklist labels and stage, not document contents; suggestions are advisory and schema validation verifies shape, not factual/legal correctness. Not government software, legal advice, or an official title registry.
 
 ## Purpose
@@ -18,7 +64,7 @@ Measure time to assemble review brief, missing evidence detection recall, office
 Trace an API decision transaction and prove invalid transitions fail. Explain why DB state is authoritative rather than graph checkpoints; evaluate whether multi-step graph is justified over a simpler function. Improve Hindi labels with actual users; verify government workflow from sources. Run end-to-end and integration tests before deployment.
 
 ## Verified test coverage
-The project passed TypeScript compilation and production Vite build; 10 deterministic domain/LangGraph tests, four real PostgreSQL integration tests (auth, role/stage, stale/concurrent transition guards, persistent interrupt/resume and immutable final case), and full Chromium workflow from Hindi-default login through Hindi assistance and persisted English language selection, then role-based field review and approval. The model is not configured in this environment; live AI behavior requires a separately authorized API key and model test. Raw historical notes and prior-language suggestions remain preserved rather than translated, as audit evidence. All records are synthetic; no public deployment is claimed.
+The project passed TypeScript compilation and production Vite build; 11 deterministic domain/LangGraph tests, eight mocked provider tests, four real PostgreSQL integration tests (auth, role/stage, stale/concurrent transition guards, persistent interrupt/resume and immutable final case), and full Chromium workflow from Hindi-default login through Hindi assistance and persisted English language selection, then role-based field review and approval. Live provider HTTP inference remains unverified; protocol tests mock HTTP responses. No key is stored. A temporary Google AI Studio key was created and revoked without inference or billing after secure transfer was unavailable. Live behavior requires the reviewer’s own locally configured key. Raw historical notes and prior-language suggestions remain preserved rather than translated, as audit evidence. All records are synthetic; no public deployment is claimed.
 
 ## Model provider switch
 Copy `.env.example` to `.env` and edit locally; don't paste keys into chat or commit them. Default is mock. To test Gemini using a Google AI Studio key:
