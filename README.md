@@ -58,7 +58,7 @@ The temporary PostgreSQL demo listens on loopback. Model assistance defaults to 
 
 ## Deploy as one EasyPanel Compose service
 
-No separate frontend, backend or database setup is needed. The Git-backed Compose service builds the React + Express app and starts a private PostgreSQL container with a named persistent volume.
+No separate frontend, backend or database setup is needed. The Git-backed Compose service builds the React + Express app and starts a private PostgreSQL container with a named persistent volume. The multi-stage app image includes runtime dependencies only and runs as an unprivileged Node user.
 
 1. In EasyPanel, **New Service → Compose → Git**. Use:
    - Repository URL: `https://github.com/vaibhav-space/civicflow-ai.git`

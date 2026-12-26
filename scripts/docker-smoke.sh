@@ -22,9 +22,12 @@ for service in app db; do
   bindings="$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$container")"
   case "$bindings" in null|'{}') ;; *) echo "Unexpected host port binding for $service"; exit 1;; esac
 done
-"${compose[@]}" exec -T app node scripts/docker-smoke.mjs create
+# Runtime image must not run as root or include development-only test tooling.
+test "$("${compose[@]}" exec -T app id -u)" != "0"
+"${compose[@]}" exec -T app sh -c 'test ! -d node_modules/vitest'
+"${compose[@]}" exec -T app node --input-type=module - create < scripts/docker-smoke.mjs
 # Recreate both containers without deleting their named DB volume.
 "${compose[@]}" down
 "${compose[@]}" up --wait --wait-timeout 120
-"${compose[@]}" exec -T app node scripts/docker-smoke.mjs verify
+"${compose[@]}" exec -T app node --input-type=module - verify < scripts/docker-smoke.mjs
 echo 'Compose build, container health, protected API, mock advisory and persistent data verified.'
