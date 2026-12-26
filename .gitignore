@@ -2,3 +2,13 @@ node_modules/
 dist/
 .env
 *.log
+
+# Local secrets, machine state and database artifacts
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+.DS_Store
