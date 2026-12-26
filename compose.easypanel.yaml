@@ -1,0 +1,51 @@
+# One EasyPanel Compose service: frontend + API in app, private PostgreSQL in db.
+# Configure HTTPS/domain and optional access protection in EasyPanel, not here.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: civicflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe random hexadecimal database password in EasyPanel}
+      POSTGRES_DB: civicflow
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - civicflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U civicflow -d civicflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3001"
+      DATABASE_URL: postgres://civicflow:${POSTGRES_PASSWORD:?Set a URL-safe random hexadecimal database password in EasyPanel}@db:5432/civicflow
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set a strong unique demo passphrase in EasyPanel}
+      REQUIRE_STRONG_DEMO_PASSWORD: "true"
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-768}
+    expose:
+      - "3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  civicflow-db:

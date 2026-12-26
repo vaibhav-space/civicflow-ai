@@ -31,3 +31,11 @@ jobs:
           name: offline-evaluation
           path: eval-results.json
           if-no-files-found: ignore
+
+  docker-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build and verify EasyPanel Compose stack
+        run: bash scripts/docker-smoke.sh

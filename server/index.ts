@@ -36,6 +36,15 @@ const pool = new pg.Pool({ connectionString: DATABASE_URL });
 const app = express();
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '32kb' }));
+// A minimal readiness endpoint for container health checks; never expose DB details.
+app.get('/healthz', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
 const sessions = new Map<string, { expires: number; role: Role }>();
 const token = () => randomUUID() + randomUUID();
 const parseCase = (r: unknown) => DbCaseSchema.parse(r);
@@ -262,6 +271,12 @@ app.use((e: unknown, _: express.Request, res: express.Response, _next: express.N
 );
 export { app, pool };
 export async function start() {
+  if (
+    process.env.REQUIRE_STRONG_DEMO_PASSWORD === 'true' &&
+    (process.env.DEMO_PASSWORD || '').length < 16
+  ) {
+    throw Error('Set a unique demo passphrase of at least 16 characters before hosting.');
+  }
   await pool.query(
     `ALTER TABLE cases ADD COLUMN IF NOT EXISTS objection text NOT NULL DEFAULT 'unchecked' CHECK(objection IN ('unchecked','none','unresolved'))`,
   );

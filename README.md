@@ -56,6 +56,29 @@ npm run demo:local
 
 The temporary PostgreSQL demo listens on loopback. Model assistance defaults to deterministic mock mode, labeled explicitly. See [provider settings and limitations](docs/technical-notes.md#model-provider-switch) to configure your own Gemini or OpenAI key locally.
 
+## Deploy as one EasyPanel Compose service
+
+No separate frontend, backend or database setup is needed. The Git-backed Compose service builds the React + Express app and starts a private PostgreSQL container with a named persistent volume.
+
+1. In EasyPanel, **New Service → Compose → Git**. Use:
+   - Repository URL: `https://github.com/vaibhav-space/civicflow-ai.git`
+   - Branch: `main`
+   - Build Path: `/`
+   - Docker Compose File: `compose.easypanel.yaml`
+2. In **Environment**, replace the example demo values, enable **Create .env file**, and save:
+
+   ```dotenv
+   POSTGRES_PASSWORD=<unique-random-hex-password>
+   DEMO_PASSWORD=<unique-strong-demo-passphrase>
+   LLM_PROVIDER=mock
+   ```
+
+   Generate two different URL-safe random values locally with `openssl rand -hex 24` (run twice). Never commit actual values. Mock mode requires no provider key or paid API. Optional: set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY`, or `LLM_PROVIDER=openai` and `OPENAI_API_KEY`, in EasyPanel's environment only.
+3. Deploy, wait for both services to become healthy, and configure the EasyPanel **Domain** to internal service `app`, port `3001`, HTTP internally with HTTPS at the public proxy. There are no exposed host ports and PostgreSQL is not directly reachable externally.
+4. Open the domain, choose a role, and enter your configured `DEMO_PASSWORD` (replace the prefilled local demo password).
+
+For a shared showcase, keep data fictional, use HTTPS and optionally restrict public access with EasyPanel's Basic Auth. This app uses a shared training role passphrase, not production identity. Back up the named PostgreSQL volume before changing or deleting the Compose service; recreating containers does not delete it. See [EasyPanel Compose service documentation](https://easypanel.io/docs/services/compose). The deployment package is a repository configuration; no server is deployed by adding it.
+
 ## Walk through a synthetic case
 
 1. **Intake:** open VR-1042, request advice, acknowledge it, check relationship proof, save, enter a reason and advance.
